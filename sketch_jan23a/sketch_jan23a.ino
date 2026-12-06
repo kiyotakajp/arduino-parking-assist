@@ -1,47 +1,44 @@
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
-// ===== LCD I2C =====
+
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
-// ===== Пины (твои) =====
+
 const int PIN_TRIG   = 9;
 const int PIN_ECHO   = 10;
 
-const int PIN_GREEN  = 3;   // зелёный
-const int PIN_YELLOW = 6;   // жёлтый
-const int PIN_RED    = 4;   // красный
+const int PIN_GREEN  = 3;   
+const int PIN_YELLOW = 6;   
+const int PIN_RED    = 4;
 
-const int PIN_BUZZ   = 5;   // PASSIVE buzzer
+const int PIN_BUZZ   = 5; 
 
-// ===== Тайминги =====
-const unsigned long ECHO_TIMEOUT_US = 30000UL; // 30ms
-const unsigned long MEASURE_MS      = 80;      // как в твоём коде
-const unsigned long LCD_UPDATE_MS   = 250;     // чтобы LCD не мигал
 
-// ===== Пороги (как в твоём коде) =====
+const unsigned long ECHO_TIMEOUT_US = 30000UL; 
+const unsigned long MEASURE_MS      = 80; 
+const unsigned long LCD_UPDATE_MS   = 250;
+
+
 const int MAX_CM     = 150;
 const int TH_SAFE    = 100;
 const int TH_CAUTION = 50;
 
-// ===== Частоты (вот здесь “громкость” через резонанс) =====
-// Попробуй по очереди: 3000, 3500, 4000, 4500, 5000
-// Выбирай где САМЫЙ громкий звук у твоего буззера.
-const int FREQ_CAUTION = 4000; // было 1800
-const int FREQ_STOP    = 4500; // было 2500
+
+const int FREQ_CAUTION = 4000; 
+const int FREQ_STOP    = 4500; 
 
 int distCm = -1;
-int state  = 0;  // 0=OUT/ERR, 1=SAFE, 2=CAUTION, 3=STOP
-
+int state  = 0; 
 unsigned long lastMeasureMs = 0;
 unsigned long lastLcdMs     = 0;
 
-// buzzer: неблокирующее пиканье
+
 bool buzOn = false;
 unsigned long buzTimerMs = 0;
 int lastStateForBuzzer = -1;
 
-// ---------- SAFE echo reading (никогда не висит) ----------
+
 long readEchoUsSafe() {
   digitalWrite(PIN_TRIG, LOW);
   delayMicroseconds(2);
@@ -66,7 +63,7 @@ int readDistanceCm() {
   long us = readEchoUsSafe();
   if (us <= 0) return -1;
 
-  float cm = us * 0.01723f;    // как в твоём коде
+  float cm = us * 0.01723f; 
   if (cm < 3.0f) cm = 3.0f;
   return (int)(cm + 0.5f);
 }
@@ -88,7 +85,6 @@ void setLeds(int st) {
   else if (st == 3) digitalWrite(PIN_RED, HIGH);
 }
 
-// Неблокирующее пиканье — ТАЙМИНГИ 1-в-1 как у тебя
 void updateBuzzer(int st, unsigned long now) {
   if (st != lastStateForBuzzer) {
     noTone(PIN_BUZZ);
@@ -97,7 +93,6 @@ void updateBuzzer(int st, unsigned long now) {
     lastStateForBuzzer = st;
   }
 
-  // SAFE / OUT => тишина
   if (st == 0 || st == 1) {
     noTone(PIN_BUZZ);
     buzOn = false;
@@ -127,7 +122,6 @@ void updateBuzzer(int st, unsigned long now) {
   }
 }
 
-// ===== LCD без мерцания =====
 char lastRow0[17] = "";
 char lastRow1[17] = "";
 
@@ -140,7 +134,7 @@ void lcdWriteRowIfChanged(int row, const char* txt16) {
     strcpy(lastRow1, txt16);
   }
   lcd.setCursor(0, row);
-  lcd.print(txt16); // ровно 16 символов
+  lcd.print(txt16); 
 }
 
 void updateLcdStable(int cm, int st) {
